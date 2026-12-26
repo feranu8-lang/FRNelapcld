@@ -1,11 +1,11 @@
 {
-  "versi": "2.26.0",
+  "versi": "2.28.0",
   "tanggal": "26 Desember 2026",
   "dokumen": 18,
   "catatan": [
-    "Laporan baru di OPKA: Selama Perjalanan (Giat Pamwal KA)",
-    "Perbaikan: pilihan KA pulang di laporan tidak lagi kembali ke KA berangkat",
-    "Dinas apa hari ini? Pilih dinasan, stasioner, atau libur di Beranda",
-    "Per KA dipisah: KA dinasan Daop 4 dan KA di luar dinasan"
+    "Dinas AO: jam tiap stasiun KA 7018 sudah lengkap",
+    "Batas absen AJ 05.55 dan AQ 11.30, mengikuti jadwal posko",
+    "Dinas AN: catatan cek lagi dihapus, jam awal dinas 14.30 sudah cocok",
+    "Kartu dinas: Pamka (Pengawalan KA) dan Stasioner (PAM Stasiun)"
   ]
 }
