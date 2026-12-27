@@ -1,11 +1,11 @@
 {
-  "versi": "2.28.0",
-  "tanggal": "26 Desember 2026",
+  "versi": "2.29.0",
+  "tanggal": "27 Desember 2026",
   "dokumen": 18,
   "catatan": [
-    "Dinas AO: jam tiap stasiun KA 7018 sudah lengkap",
-    "Batas absen AJ 05.55 dan AQ 11.30, mengikuti jadwal posko",
-    "Dinas AN: catatan cek lagi dihapus, jam awal dinas 14.30 sudah cocok",
-    "Kartu dinas: Pamka (Pengawalan KA) dan Stasioner (PAM Stasiun)"
+    "Stasiun berhenti KA tambahan Nataru: 7001, 7002, 7017, 7018, 7019, dan 7020 arah Semarang",
+    "Dinas AO: jam stasiun lewat KA 7018 dihapus karena hanya perkiraan",
+    "Dinas AE: jam rangkaian R252-1 dibetulkan sesuai Gapeka",
+    "Kartu Dinas apa hari ini? di Beranda lebih ringkas"
   ]
 }
