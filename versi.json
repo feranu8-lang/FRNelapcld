@@ -1,10 +1,9 @@
 {
-  "versi": "2.30.0",
+  "versi": "2.31.0",
   "tanggal": "27 Desember 2026",
   "dokumen": 18,
   "catatan": [
-    "Label cokelat pada dinasan dan KA yang jadwalnya belum lengkap",
-    "Ringkasan jumlah dinasan yang sudah lengkap di daftar dinasan",
-    "Stasiun lewat KA tambahan bisa dilengkapi dengan foto LKDR"
+    "Beranda pas satu layar, tidak perlu digulir",
+    "Beranda tidak lagi membesar kalau tidak sengaja tercubit"
   ]
 }
