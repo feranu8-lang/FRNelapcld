@@ -1,9 +1,10 @@
 {
-  "versi": "2.31.0",
+  "versi": "2.32.0",
   "tanggal": "27 Desember 2026",
   "dokumen": 18,
   "catatan": [
-    "Beranda pas satu layar, tidak perlu digulir",
-    "Beranda tidak lagi membesar kalau tidak sengaja tercubit"
+    "CCTV mati sebagian: ketuk ON jadi 1 ON, 1 OFF",
+    "Foto SPPD yang jamnya turun ke baris bawah sekarang terbaca",
+    "Daftar dinasan dan KA berbentuk kartu berwarna"
   ]
 }

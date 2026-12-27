@@ -180,7 +180,7 @@ function putarAbu(a, W, H, d) { var o = new Uint8Array(W * H), x, y, i = 0; if (
 function bacaPutar(mesin, abu, W, H, kabar, pola, pembaca) {
   var arah = [0, 180, 90, 270], baik = null, i;
   for (i = 0; i < 4; i++) {
-    var q = arah[i] ? putarAbu(abu, W, H, arah[i]) : { a: abu, w: W, h: H }, b = cariBaris(q.a, q.w, q.h), n = 0;
+    var q = arah[i] ? putarAbu(abu, W, H, arah[i]) : { a: abu, w: W, h: H }, b = cariBaris(q.a, q.w, q.h, false, pembaca === bacaSPPD), n = 0;
     b.slice().sort(function (u, v) { return (v.x2 - v.x) / v.t - (u.x2 - u.x) / u.t; }).slice(0, 8).some(function (l) { var p = l.potong(1.8, 0); if (!p) return false; l.b = mesin.baca(p.g, p.w); if ((pola || /dinas|antara|kecepatan|LAPORAN|RANGKAIAN|PENGAWALAN|ASMAS|Relasi|LKDR|Desember|Agustus/i).test(l.b.teks)) n++; return n > 1; });
     if (b.length && (!baik || n > baik.n)) baik = { n: n, b: b, arah: arah[i] }; if (n > 1) break;
   }
@@ -198,6 +198,24 @@ function abuTanpaCap(p, W, H) {
 }
 /* ===== SPPD (Perintah Perjalanan Dinas, G43): KA, tanggal, dan rincian premi =====
    Total sering tertutup cap. Karena itu total dihitung ulang dari rinciannya (dibulatkan ke atas ke Rp100) dan dicocokkan dengan total yang tercetak. */
+/* SPPD berkolom sempit: jamnya turun ke bawah tanggal, dan "27/" yang buram terbaca "21". Jam disambung lagi ke tanggalnya,
+   dan tanggal yang rusak disamakan dengan tanggal lain di SPPD itu (diutamakan tanggal di atas tanda tangan). */
+function rapikanSPPD(L) {
+  var V = /(?:^|[^0-9])([0-3]\d\/[01]\d\/20\d\d)(?![0-9])/, C = [], ttd = '', m;
+  L.forEach(function (l) { if ((m = V.exec(l.t)) && +m[1].slice(0, 2) < 32 && +m[1].slice(3, 5) < 13) { if (C.indexOf(m[1]) < 0) C.push(m[1]); if (/[A-Za-z]{4,}\W+[0-3]\d\/[01]\d\/20\d\d\W*$/.test(l.t) && !/Jam|Dinas/i.test(l.t)) ttd = m[1]; } });
+  if (ttd) C = [ttd].concat(C.filter(function (c) { return c !== ttd; }));
+  var o = L.map(function (l) {
+    var t = l.t.replace(/[0-9OIl|!\/]{4,8}\/\s?20\d\d(?!\d)/g, function (z) {
+      z = z.replace(/\s/g, ''); if (/^[0-3]\d\/[01]\d\/20\d\d$/.test(z)) return z; var u = /^([0-3]\d)[1\/!|Il]([01]\d)\//.exec(z), d = u && u[1] + '/' + u[2] + z.slice(-5); if (d && C.indexOf(d) >= 0) return d;
+      var b = '', n = 4; C.forEach(function (c) { var k = jarak(z, c); if (k < n) { n = k; b = c; } }); return b || z; });
+    return { t: t, y: l.y, x: l.x, x2: l.x2 };
+  });
+  return o.filter(function (b) {
+    if (!/^\W*[0-2OIl][0-9OIlSB]\s?[:.]\s?[0-5OIlS][0-9OIlSB]\W*$/.test(b.t)) return true;
+    var a = o.filter(function (z) { return z !== b && b.y - z.y > 8 && b.y - z.y < 62 && /20\d\d\W*$/.test(z.t) && Math.abs(z.x - b.x) < 45; }).sort(function (p, q) { return q.y - p.y; })[0];
+    if (!a) return true; a.t += ' ' + b.t.replace(/^\W+|\W+$/g, ''); return false;
+  });
+}
 function susunSPPD(L) { // L: [{t: teks, y, x}]
   var R = { ka: [], tgl: [], uang: [], km: [], awal: [], akhir: [], satu: [], lama: 0 }, bts = 1e9;
   /* KA dan jam hanya diambil dari atas rincian premi; bagian 'Dinasan Selanjutnya' di bawahnya bukan dinasan ini */
@@ -209,7 +227,7 @@ function susunSPPD(L) { // L: [{t: teks, y, x}]
       /* garis miring tanggal sering terbaca 1 atau ! */
       re = /([0-3OIl][0-9OIl])\s?[\/1!|Il]\s?([01OIl][0-9OIl])\s?[\/1!|Il]\s?(20[0-9OIl]{2})\s*([0-2OIl][0-9OIlSB])\s?[:.\-]\s?([0-5OIlS][0-9OIlSB])/g;
       while ((m = re.exec(s))) { var d = +angka(m[1]), b = +angka(m[2]), t = angka(m[3]); if (d > 0 && d < 32 && b > 0 && b < 13) { var hr = t + '-' + ('0' + b).slice(-2) + '-' + ('0' + d).slice(-2); R.tgl.push(hr); if (+angka(m[4]) < 24 && +angka(m[5]) < 60) jm.push(hr + 'T' + angka(m[4]) + ':' + angka(m[5])); } }
-      if (jm.length === 2) { R.awal.push(jm[0]); R.akhir.push(jm[1]); } else if (jm.length === 1) R.satu.push(jm[0]);
+      if (jm.length === 2) { R.awal.push(jm[0]); R.akhir.push(jm[1]); } else if (jm.length === 1) (/[:.]\s?\d\d\s*-\s*[\d\/]{4,}\W*$/.test(s) ? R.awal : R.satu).push(jm[0]);
       if ((m = /([0-9OIlSB]{1,2})\s?j?am\s?([0-9OIlSB]{1,2})\s?men/i.exec(s)) && +angka(m[2]) < 60) R.lama = +angka(m[1]) * 60 + +angka(m[2]);
     }
     if ((m = /([0-9OIlSB]{1,4})\s?[.,]?\s?([0-9OIlSB]{3})\s?KM\W*$/.exec(s))) R.km.push(angka(m[1]) + '.' + angka(m[2]));
@@ -217,15 +235,15 @@ function susunSPPD(L) { // L: [{t: teks, y, x}]
     else if ((m = /^\W*([0-9][0-9.\s]{2,9}),\s?([0-9]{1,2})\W*$/.exec(s))) R.uang.push({ v: +(angka(m[1]) + '.' + m[2]), y: l.y }); // titiknya salah tempat: tetap dicatat, nanti dicek ke tarif
     else if (l.y >= bts && /^\W*[0-9][0-9.,\s]{5,11}\W*$/.test(s) && (m = s.replace(/\D/g, '')).length > 6 && m.length < 10) R.uang.push({ v: +m / 100, y: l.y }); // titik dan koma hilang semua
   });
-  R.ka.sort(function (a, b) { return a.y - b.y; }); R.uang.sort(function (a, b) { return a.y - b.y; });
+  R.uang = R.uang.filter(function (u) { return u.v >= 100; }); R.ka.sort(function (a, b) { return a.y - b.y; }); R.uang.sort(function (a, b) { return a.y - b.y; });
   return R;
 }
 function bulat100(v) { return Math.ceil(Math.round(v) / 100 - 1e-9) * 100; }
 function bacaSPPD(mesin, baris, kabar) {
   var pakai = [], cara = [[1.8, 0], [1.95, .02], [1.7, -.02]], H = [], teks = [], i, S = JSON.stringify;
   cara.forEach(function (c, n) {
-    var L = []; baris.forEach(function (l, j) { if (n && !pakai[j]) return; var o = !n && l.b, p; if (!o) { p = l.potong(c[0], c[1]); if (!p) return; o = mesin.baca(p.g, p.w); } if (!n) pakai[j] = o.yakin >= .3 && o.teks.length > 3; if (kabar) kabar((n + j / baris.length) / 3); if (pakai[j]) L.push({ t: o.teks, y: l.y, x2: l.x2 }); });
-    H.push(susunSPPD(L)); if (!n) teks = L.map(function (z) { return z.t; });
+    var L = []; baris.forEach(function (l, j) { if (n && !pakai[j]) return; var o = !n && l.b, p; if (!o) { p = l.potong(c[0], c[1]); if (!p) return; o = mesin.baca(p.g, p.w); } if (!n) pakai[j] = o.yakin >= .3 && o.teks.length > 3; if (kabar) kabar((n + j / baris.length) / 3); if (pakai[j]) L.push({ t: o.teks, y: l.y, x: l.x, x2: l.x2 }); });
+    H.push(susunSPPD(rapikanSPPD(L))); if (!n) teks = L.map(function (z) { return z.t; });
   });
   if (!H.some(function (h) { return h.uang.length > 1; }) || !/Premi|Dinasan|PERINTAH|PERJALANAN/i.test(teks.join(' '))) return { bukan: true, teks: teks };
   function suara(a) { var n = {}, u = null; a.forEach(function (v) { var k = S(v); n[k] = (n[k] || 0) + 1; if (u === null || n[k] > n[S(u)]) u = v; }); return { v: u, n: u === null ? 0 : n[S(u)] }; }
@@ -276,6 +294,8 @@ function bacaSPPD(mesin, baris, kabar) {
   lm.forEach(function (lv) { hari.filter(function (v, i) { return hari.indexOf(v) === i; }).forEach(function (h) { aw.forEach(function (x) { var b = h + x.slice(10), e = jamm(men(b) + lv - 45), nl = kali(hari, h) + kali(hari, e.slice(0, 10)) + 2 * kali(aw, b) + 2 * kali(ak, e); if (kali(hari, e.slice(0, 10)) && ak.some(function (y) { return y.slice(10) === e.slice(10); }) && (!pas || nl > pas.n)) pas = { b: b, e: e, n: nl }; }); }); });
   /* presensi kurang dari 30 menit sebelum berangkat: Jam Awal Dinasan ikut mundur, jadi selisihnya boleh 0-29 menit */
   if (!pas) H.forEach(function (o) { if (o.lama) hari.filter(function (v, i) { return hari.indexOf(v) === i; }).forEach(function (h) { aw.forEach(function (x) { ak.forEach(function (y) { var b = h + x.slice(10), sl = ((men(h + y.slice(10)) - men(b)) % 1440 + 1440) % 1440; while (o.lama - 15 - sl > 29) sl += 1440; var d = o.lama - 15 - sl; if (d < 0 || sl < 1) return; var e = jamm(men(b) + sl), dk = kali(hari, e.slice(0, 10)), nl = kali(hari, h) + dk + 2 * kali(aw, b) + 2 * kali(ak, e); if (!pas || nl > pas.n) pas = { b: b, e: e, n: nl, m: d, r: !dk }; }); }); }); });
+  /* jam tiba tidak terbaca sama sekali: dihitung dari durasi, tetapi minta diperiksa */
+  if (!pas && aw.length && !ak.length && lm.length) { aw.sort(); pas = { b: aw[0], e: jamm(men(aw[0]) + lm[0] - 45) }; R.ragu.push('jam'); }
   if (pas) { R.brkt = pas.b; R.tiba = pas.e; if (pas.r) R.ragu.push('tanggal'); } else { aw.sort(); ak.sort(); R.brkt = aw[0] || ''; R.tiba = ak.length && ak[ak.length - 1] > R.brkt ? ak[ak.length - 1] : ''; if (R.brkt) R.ragu.push('jam'); }
   hari.sort(); R.tgl = pas ? jamm(men(pas.b) - (pas.m === undefined ? 30 : pas.m)).slice(0, 10) : hari[0] || ''; R.tgl2 = pas ? jamm(men(pas.e) + 15).slice(0, 10) : hari[hari.length - 1] || ''; if (R.tgl2 === R.tgl) R.tgl2 = ''; if (R.tgl && !pas) R.ragu.push('tanggal');
   var kc = kms.filter(function (k) { return isi[2] && isi[2].sah && Math.abs(k * 132.83 - isi[2].v) < 1; }), ks = suara(kms.filter(function (k, i) { return i % 2 === 0; })); /* jarak yang tercetak harus sejalan dengan premi kilometer; kalau tidak, dihitung balik dari premi kilometer dan minta diperiksa */
