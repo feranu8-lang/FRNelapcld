@@ -1,4 +1,4 @@
-const V = 'polsuska-2.33.0';
+const V = 'polsuska-2.34.0';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'baca.js', 'baca.bin'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
@@ -19,4 +19,8 @@ self.addEventListener('fetch', e => {
     return;
   }
   e.respondWith(caches.match(r).then(hit => hit || fetch(r)));
+});
+self.addEventListener('notificationclick', e => {
+  const u = new URL('./?buka=jadwal', self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(a => { const c = a[0]; if (c) { c.postMessage('buka-jadwal'); return c.focus(); } return self.clients.openWindow(u); }));
 });

@@ -31,12 +31,12 @@
  ],
  "shortcuts": [
   {
-   "name": "Laporan Crew KA",
-   "short_name": "Crew KA",
-   "url": "./?buka=crew",
+   "name": "Jam Berhenti KA",
+   "short_name": "Jam KA",
+   "url": "./?buka=jadwal",
    "icons": [
     {
-     "src": "icon-192.png",
+     "src": "pin-jadwal.png",
      "sizes": "192x192",
      "type": "image/png"
     }
@@ -48,7 +48,19 @@
    "url": "./?buka=cctv",
    "icons": [
     {
-     "src": "icon-192.png",
+     "src": "pin-cctv.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "Laporan Crew KA",
+   "short_name": "Crew KA",
+   "url": "./?buka=crew",
+   "icons": [
+    {
+     "src": "pin-crew.png",
      "sizes": "192x192",
      "type": "image/png"
     }
@@ -60,19 +72,7 @@
    "url": "./?buka=saku",
    "icons": [
     {
-     "src": "icon-192.png",
-     "sizes": "192x192",
-     "type": "image/png"
-    }
-   ]
-  },
-  {
-   "name": "Kalkulator Premi",
-   "short_name": "Premi",
-   "url": "./?buka=premi",
-   "icons": [
-    {
-     "src": "icon-192.png",
+     "src": "pin-saku.png",
      "sizes": "192x192",
      "type": "image/png"
     }

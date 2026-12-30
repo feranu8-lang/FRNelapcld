@@ -1,11 +1,10 @@
 {
-  "versi": "2.33.0",
-  "tanggal": "27 Desember 2026",
+  "versi": "2.34.0",
+  "tanggal": "30 Desember 2026",
   "dokumen": 18,
   "catatan": [
-    "Kartu Penting di e-Buku Saku: tupoksi, kewenangan, tugas di atas KA, pasal",
-    "KA telat? Cukup ketuk menitnya di Jadwal KA",
-    "Serah Terima dan Akhir Dinas terisi sendiri dari dinasan",
-    "Riwayat dikelompokkan per tanggal, garis dan tanggal lebih jelas"
+    "Relasi di laporan mengikuti petak dinas Pamka, misalnya Kamandaka SMT - PWT",
+    "Jam berhenti KA bisa tampil di notifikasi HP, tanpa membuka aplikasi",
+    "Tekan lama ikon aplikasi: Jam KA, CCTV, Crew KA, Buku Saku"
   ]
 }
