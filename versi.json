@@ -1,10 +1,12 @@
 {
-  "versi": "2.34.0",
+  "versi": "2.35.0",
   "tanggal": "30 Desember 2026",
   "dokumen": 18,
   "catatan": [
-    "Relasi di laporan mengikuti petak dinas Pamka, misalnya Kamandaka SMT - PWT",
-    "Jam berhenti KA bisa tampil di notifikasi HP, tanpa membuka aplikasi",
-    "Tekan lama ikon aplikasi: Jam KA, CCTV, Crew KA, Buku Saku"
+    "Layar Monitor dilengkapi catatan 91 rangkaian dan dikelompokkan per kelas kereta",
+    "Kondisi layar terakhir lebih jelas saat mengisi Rangkaian & CCTV",
+    "Daftar Premi KA urut tanggal, yang terbaru di atas",
+    "Premi yang belum disimpan ke Daftar Premi atau Rekap G43 diberi pengingat",
+    "Versi baru dipasang otomatis saat aplikasi dibuka dengan internet"
   ]
 }
