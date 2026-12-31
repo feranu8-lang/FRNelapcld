@@ -219,7 +219,7 @@ function rapikanSPPD(L) {
 function susunSPPD(L) { // L: [{t: teks, y, x}]
   var R = { ka: [], tgl: [], uang: [], km: [], awal: [], akhir: [], satu: [], lama: 0 }, bts = 1e9;
   /* KA dan jam hanya diambil dari atas rincian premi; bagian 'Dinasan Selanjutnya' di bawahnya bukan dinasan ini */
-  L.forEach(function (l) { if (l.y < bts && (/Premi\s*D|Dasar|Selanjut/i.test(l.t) || /^\W*\d{2,3}\s?\.\s?\d{3}\s?,\s?\d\d\W*$/.test(l.t))) bts = l.y; });
+  L.forEach(function (l) { if (l.y < bts && (/Premi\s*D|Dasar|Selanjut/i.test(l.t) || /^\W*\d{2,3}\s?[.,]\s?\d{3}\s?[.,]\s?\d\d\W*$/.test(l.t))) bts = l.y; });
   L.forEach(function (l) {
     var s = l.t.replace(/[\u2014\u2013]/g, '-').replace(/\s+/g, ' ').trim(), m, re, jm = [];
     if (l.y < bts) {
@@ -232,6 +232,7 @@ function susunSPPD(L) { // L: [{t: teks, y, x}]
     }
     if ((m = /([0-9OIlSB]{1,4})\s?[.,]?\s?([0-9OIlSB]{3})\s?KM\W*$/.exec(s))) R.km.push(angka(m[1]) + '.' + angka(m[2]));
     if ((m = /(?:^|[^0-9.,])((?:[0-9OIlSB]{1,3})(?:\s?[.,]\s?[0-9OIlSB]{3})?|[0-9OIlSB]{4,6})\s?,\s?([0-9OIlSB]{2})\W*$/.exec(s))) R.uang.push({ v: +(angka(m[1]) + '.' + angka(m[2])), y: l.y });
+    else if ((m = /^\W*([0-9]{1,3})\s?[.,]\s?([0-9OIlSB]{3})\s?[.,]\s?([0-9OIlSB]{2})\W*$/.exec(s))) R.uang.push({ v: +(angka(m[1]) + angka(m[2]) + '.' + angka(m[3])), y: l.y }); // koma desimal terbaca titik
     else if ((m = /^\W*([0-9][0-9.\s]{2,9}),\s?([0-9]{1,2})\W*$/.exec(s))) R.uang.push({ v: +(angka(m[1]) + '.' + m[2]), y: l.y }); // titiknya salah tempat: tetap dicatat, nanti dicek ke tarif
     else if (l.y >= bts && /^\W*[0-9][0-9.,\s]{5,11}\W*$/.test(s) && (m = s.replace(/\D/g, '')).length > 6 && m.length < 10) R.uang.push({ v: +m / 100, y: l.y }); // titik dan koma hilang semua
   });
@@ -272,6 +273,8 @@ function bacaSPPD(mesin, baris, kabar) {
       jum += suara(sisa[i].a).v;
     }
     if (!t.cocok && pokok > 0) [.5, 1].forEach(function (f) { if (!t.cocok && sisa.some(function (k) { return k.a.some(function (v) { return Math.abs(v - pokok * f) < .02 && v % 100; }); })) { t.cocok = bulat100(pokok * (1 + f)); t.libur = true; } });
+    /* ketiga rincian sudah pas dengan tarif dan jarak, tetapi satu angka di baris Total salah baca (7 jadi 1) */
+    if (!t.cocok && z.every(function (x) { return x.sah; }) && sisa.length && sisa[sisa.length - 1].a.some(function (v) { return v % 100 === 0 && String(v).length === String(bulat100(pokok)).length && jarak(String(v), String(bulat100(pokok))) === 1; })) t.cocok = bulat100(pokok);
     var j1 = kol[1].y - kol[0].y, j2 = nol ? 0 : kol[2].y - kol[1].y; t.rapi = nol ? z[1].sah : j1 > 0 && Math.abs(j1 - j2) < Math.max(j1, j2) * .42;
     t.hitung = bulat100(z[0].v + z[1].v + z[2].v); /* langsir dan bonus ada 1-2 baris di bawah kilometer; lebih jauh dari itu baris Total */ var jr = nol ? j1 / 2 : j1; t.sisa = sisa.filter(function (k) { return k.y - kk[2].y < jr * 2.5; });
     t.nilai = z.filter(function (x) { return x.sah; }).length * 2 + (t.cocok ? 3 : 0) + (t.rapi ? 1 : 0) - (nol && lama >= 360 ? 5 : 0); return t;
@@ -299,7 +302,8 @@ function bacaSPPD(mesin, baris, kabar) {
   if (pas) { R.brkt = pas.b; R.tiba = pas.e; if (pas.r) R.ragu.push('tanggal'); } else { aw.sort(); ak.sort(); R.brkt = aw[0] || ''; R.tiba = ak.length && ak[ak.length - 1] > R.brkt ? ak[ak.length - 1] : ''; if (R.brkt) R.ragu.push('jam'); }
   hari.sort(); R.tgl = pas ? jamm(men(pas.b) - (pas.m === undefined ? 30 : pas.m)).slice(0, 10) : hari[0] || ''; R.tgl2 = pas ? jamm(men(pas.e) + 15).slice(0, 10) : hari[hari.length - 1] || ''; if (R.tgl2 === R.tgl) R.tgl2 = ''; if (R.tgl && !pas) R.ragu.push('tanggal');
   var kc = kms.filter(function (k) { return isi[2] && isi[2].sah && Math.abs(k * 132.83 - isi[2].v) < 1; }), ks = suara(kms.filter(function (k, i) { return i % 2 === 0; })); /* jarak yang tercetak harus sejalan dengan premi kilometer; kalau tidak, dihitung balik dari premi kilometer dan minta diperiksa */
-  var kb2 = isi[2] && rapi && isi[2].v > 1000 ? (isi[2].v / 132.83).toFixed(3) : ''; R.km = kc[0] || kb2 || ks.v || ''; if (R.km && !kc.length) R.ragu.push('jarak');
+  var kb2 = isi[2] && rapi && isi[2].v > 1000 ? (isi[2].v / 132.83).toFixed(3) : ''; var kuat = isi[0] && isi[0].sah && isi[1].sah; /* hitung balik hanya kalau Premi Dasar dan Tambahan pas dengan tarif; kalau tidak, baris itu mungkin Total Premi */
+  R.km = kc[0] || (kuat || !ks.v ? kb2 : '') || ks.v || ''; if (R.km && !kc.length && !(kuat && kb2 && ca.cocok)) R.ragu.push('jarak');
   R.rinci = isi.slice(0, 3).map(function (z) { return z.v; }); R.cocok = pasti;
   return { hasil: R, teks: teks };
 }

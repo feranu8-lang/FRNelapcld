@@ -1,12 +1,13 @@
 {
-  "versi": "2.35.0",
-  "tanggal": "30 Desember 2026",
+  "versi": "2.36.0",
+  "tanggal": "31 Desember 2026",
   "dokumen": 18,
   "catatan": [
-    "Layar Monitor dilengkapi catatan 91 rangkaian dan dikelompokkan per kelas kereta",
-    "Kondisi layar terakhir lebih jelas saat mengisi Rangkaian & CCTV",
-    "Daftar Premi KA urut tanggal, yang terbaru di atas",
-    "Premi yang belum disimpan ke Daftar Premi atau Rekap G43 diberi pengingat",
-    "Versi baru dipasang otomatis saat aplikasi dibuka dengan internet"
+    "Jadwal KA 7019 dan 7020 petak SMC - CNP lengkap, dari LKDR",
+    "Foto SPPD: jarak yang salah baca sekarang dicocokkan dengan Premi Kilometer",
+    "Daftar Premi KA bisa dicari menurut No atau nama KA",
+    "Pilihan huruf nama personel berlaku di semua laporan, termasuk Serah Terima dan Akhir Dinas",
+    "Halaman Profil lebih ringkas: ketuk satu baris untuk mengubahnya",
+    "Visi Misi & Budaya memakai gradasi warna"
   ]
 }
