@@ -1,13 +1,10 @@
 {
-  "versi": "2.36.0",
+  "versi": "2.37.0",
   "tanggal": "31 Desember 2026",
   "dokumen": 18,
   "catatan": [
-    "Jadwal KA 7019 dan 7020 petak SMC - CNP lengkap, dari LKDR",
-    "Foto SPPD: jarak yang salah baca sekarang dicocokkan dengan Premi Kilometer",
-    "Daftar Premi KA bisa dicari menurut No atau nama KA",
-    "Pilihan huruf nama personel berlaku di semua laporan, termasuk Serah Terima dan Akhir Dinas",
-    "Halaman Profil lebih ringkas: ketuk satu baris untuk mengubahnya",
-    "Visi Misi & Budaya memakai gradasi warna"
+    "Rangkaian & CCTV lebih ringkas: jarak antarkereta dirapatkan, layar monitor satu baris",
+    "Pilihan jenis laporan jadi satu baris, dan tab Premi memakai gaya yang sama",
+    "Menu bawah melayang, dan bersembunyi selama mengetik"
   ]
 }
