@@ -1,10 +1,9 @@
 {
-  "versi": "2.37.0",
+  "versi": "2.38.0",
   "tanggal": "31 Desember 2026",
   "dokumen": 18,
   "catatan": [
-    "Rangkaian & CCTV lebih ringkas: jarak antarkereta dirapatkan, layar monitor satu baris",
-    "Pilihan jenis laporan jadi satu baris, dan tab Premi memakai gaya yang sama",
-    "Menu bawah melayang, dan bersembunyi selama mengetik"
+    "Notifikasi jam KA menampilkan stasiun-stasiun berikutnya: ● berhenti, ○ hanya lewat",
+    "Tombol Perbarui di notifikasi, tanpa membuka aplikasi"
   ]
 }
