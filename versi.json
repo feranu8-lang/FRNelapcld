@@ -1,10 +1,10 @@
 {
-  "versi": "2.39.0",
+  "versi": "2.40.0",
   "tanggal": "1 Januari 2027",
   "dokumen": 18,
   "catatan": [
-    "Foto SPPD: nama KA dua baris terbaca utuh, misalnya Tawang Jaya Premium",
-    "Rekap G43: total premi lebih besar dan jelas, periode yang dipilih diberi tanda",
-    "Dinasan yang namanya dibetulkan di Rekap G43 tidak lagi dianggap belum masuk"
+    "Premi Hari Besar Nasional diberi tanda HBN, dan dinas V-slag diberi tanda V-SLAG, di Daftar Premi KA dan Rekap G43",
+    "Notifikasi jam KA bergambar garis stasiun: hijau sudah lewat, emas berikutnya, oranye belum. Warnanya bisa dipilih di Profil",
+    "Tema terang: kartu total premi dan banner Beranda ikut cerah"
   ]
 }
