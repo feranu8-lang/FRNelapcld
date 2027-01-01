@@ -1,9 +1,10 @@
 {
-  "versi": "2.38.0",
-  "tanggal": "31 Desember 2026",
+  "versi": "2.39.0",
+  "tanggal": "1 Januari 2027",
   "dokumen": 18,
   "catatan": [
-    "Notifikasi jam KA menampilkan stasiun-stasiun berikutnya: ● berhenti, ○ hanya lewat",
-    "Tombol Perbarui di notifikasi, tanpa membuka aplikasi"
+    "Foto SPPD: nama KA dua baris terbaca utuh, misalnya Tawang Jaya Premium",
+    "Rekap G43: total premi lebih besar dan jelas, periode yang dipilih diberi tanda",
+    "Dinasan yang namanya dibetulkan di Rekap G43 tidak lagi dianggap belum masuk"
   ]
 }

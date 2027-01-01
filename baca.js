@@ -216,6 +216,13 @@ function rapikanSPPD(L) {
     if (!a) return true; a.t += ' ' + b.t.replace(/^\W+|\W+$/g, ''); return false;
   });
 }
+/* kolom nama di SPPD sempit: "Premium", "Ekspres", atau "Tambahan" turun ke baris bawahnya. Disambung hanya kalau nama gabungannya dikenal */
+function sambungNama(nama, l, L) {
+  var b = L.filter(function (z) { return z !== l && z.y - l.y > 15 && z.y - l.y < 62 && Math.abs(z.x - l.x) < 60 && /^\W*[A-Za-z]{6,}( [A-Za-z]{5,})?\W*$/.test(z.t); }).sort(function (p, q) { return p.y - q.y; })[0]; if (!b) return nama;
+  var w = b.t.replace(/[^A-Za-z ]/g, '').trim().toUpperCase(), p = NKA.filter(function (z) { return z.indexOf(nama + ' ') === 0 && jarak(z.slice(nama.length + 1), w) <= 2; });
+  if (p.length === 1) return p[0];
+  var e = ['TAMBAHAN', 'FAKULTATIF'].filter(function (z) { return jarak(z, w) <= 2; })[0]; return e && NKA.indexOf(nama) >= 0 ? nama + ' ' + e : nama;
+}
 function susunSPPD(L) { // L: [{t: teks, y, x}]
   var R = { ka: [], tgl: [], uang: [], km: [], awal: [], akhir: [], satu: [], lama: 0 }, bts = 1e9;
   /* KA dan jam hanya diambil dari atas rincian premi; bagian 'Dinasan Selanjutnya' di bawahnya bukan dinasan ini */
@@ -223,7 +230,7 @@ function susunSPPD(L) { // L: [{t: teks, y, x}]
   L.forEach(function (l) {
     var s = l.t.replace(/[\u2014\u2013]/g, '-').replace(/\s+/g, ' ').trim(), m, re, jm = [];
     if (l.y < bts) {
-      if ((m = /[({\[]\s*([0-9OIlS]{1,5})([A-Z]?)\s*[)}\]]\s*([A-Z][A-Za-z ]{3,})/.exec(s)) && !/Langsir|km|Dinas|Rangk/i.test(s)) { var n = namaKA(m[3].trim().toUpperCase()); R.ka.push({ no: angka(m[1]) + m[2], nama: n.k, r: n.r, y: l.y }); }
+      if ((m = /[({\[]\s*([0-9OIlS]{1,5})([A-Z]?)\s*[)}\]]\s*([A-Z][A-Za-z ]{3,})/.exec(s)) && !/Langsir|km|Dinas|Rangk/i.test(s)) { var n = namaKA(m[3].trim().toUpperCase()); R.ka.push({ no: angka(m[1]) + m[2], nama: sambungNama(n.k, l, L), r: n.r, y: l.y }); }
       /* garis miring tanggal sering terbaca 1 atau ! */
       re = /([0-3OIl][0-9OIl])\s?[\/1!|Il]\s?([01OIl][0-9OIl])\s?[\/1!|Il]\s?(20[0-9OIl]{2})\s*([0-2OIl][0-9OIlSB])\s?[:.\-]\s?([0-5OIlS][0-9OIlSB])/g;
       while ((m = re.exec(s))) { var d = +angka(m[1]), b = +angka(m[2]), t = angka(m[3]); if (d > 0 && d < 32 && b > 0 && b < 13) { var hr = t + '-' + ('0' + b).slice(-2) + '-' + ('0' + d).slice(-2); R.tgl.push(hr); if (+angka(m[4]) < 24 && +angka(m[5]) < 60) jm.push(hr + 'T' + angka(m[4]) + ':' + angka(m[5])); } }
@@ -284,7 +291,7 @@ function bacaSPPD(mesin, baris, kabar) {
   else { R.premi = rapi ? ca.hitung : 0; pasti = rapi && isi.every(function (z) { return z.sah; }) && !ca.sisa.some(function (k) { var v = suara(k.a).v; return v > 0; }); if (!pasti) R.ragu.push('premi'); }
   /* nama kena noda: KA pulang pergi biasanya sama, jadi samakan dengan nama lain di SPPD ini yang dikenal */
   function raguKa() { if (R.ragu.indexOf('nama dan No KA') < 0) R.ragu.push('nama dan No KA'); }
-  R.ka = R.ka.map(function (k) { if (/^0|[^A-F0-9]/.test(k[0])) raguKa(); if (NKA.indexOf(k[1]) >= 0) return k;
+  R.ka = R.ka.map(function (k) { if (/^0|[^A-F0-9]/.test(k[0])) raguKa(); if (NKA.indexOf(k[1].replace(/ (TAMBAHAN|FAKULTATIF)$/, '')) >= 0) return k;
     var p = k[1].length >= 4 ? NKA.filter(function (z) { return z.indexOf(k[1]) === 0; }) : []; if (p.length === 1) { if (k[1].length < 8) raguKa(); return [k[0], p[0]]; } // nama terpotong
     var z = R.ka.filter(function (y) { return NKA.indexOf(y[1]) >= 0 && y[1].slice(0, 5) === k[1].slice(0, 5); })[0]; raguKa(); if (!z) return k; return [k[0], z[1]]; });
   /* jam berangkat paling awal dan tiba paling akhir. Durasi Dinasan = dari 30 menit sebelum berangkat sampai 15 menit setelah tiba,
